@@ -1,3 +1,5 @@
 # Factor Nine Focus
 
-Current priorities, coordination, dependencies, and handoffs for Factor Nine.
+[Open the roadmap dashboard](index.html)
+
+[Read the canonical roadmap data](roadmap.json)

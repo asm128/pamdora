@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>LLC Roadmap</title>
+  <link rel="stylesheet" href="roadmap.css">
+  <script src="roadmap.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">LLC</div>
+      <div>
+        <p class="eyebrow">Factor Nine Focus</p>
+        <h1>Roadmap control board</h1>
+        <p class="subtitle">One JSON source. Ordered by actual pressure.</p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span id="updated-label">Loading roadmap.json</span>
+      <label class="load-button" for="json-file">Load JSON</label>
+      <input id="json-file" type="file" accept="application/json,.json">
+    </div>
+  </header>
+
+  <script id="roadmap-data" type="application/json">
+{
+  "schema_version": 2,
+  "updated": "2026-12-07",
+  "scales": {
+    "priority": { "minimum": 0, "maximum": 5, "higher_is_more": true },
+    "urgency": { "minimum": 0, "maximum": 5, "higher_is_more": true }
+  },
+  "statuses": ["planned", "in_progress", "blocked", "completed", "not_planned"],
+  "items": [
+    {
+      "id": "baseline_freeze_and_proof",
+      "name": "Freeze and prove one baseline",
+      "group": "Foundation",
+      "status": "in_progress",
+      "required": true,
+      "important": true,
+      "why": "Required because every merge review, product validation, and platform proof depends on one proven baseline.",
+      "blocker": null,
+      "priority": 5,
+      "urgency": 5,
+      "enables_or_needed_by": ["all merge review", "all product validation", "all platform proof"]
+    },
+    {
+      "id": "llb_gitlink_manifest_integrity",
+      "name": "Repair LLB gitlink manifest integrity",
+      "group": "Foundation",
+      "status": "planned",
+      "required": true,
+      "important": true,
+      "why": "Required for reproducible checkouts and correct child branch resolution.",
+      "blocker": null,
+      "priority": 5,
+      "urgency": 5,
+      "enables_or_needed_by": ["reproducible checkout", "child branch resolution"]
+    },
+    {
+      "id": "open_pr_dependency_mapping",
+      "name": "Map open PR dependencies",
+      "group": "Governance",
+      "status": "in_progress",
+      "required": true,
+      "important": true,
+      "why": "Required to determine safe merge order and remove superseded work without loss.",
+      "blocker": null,
+      "priority": 5,
+      "urgency": 4,
+      "enables_or_needed_by": ["merge order", "supersession cleanup"]
+    },
+    {
+      "id": "shared_reader_dispatch",
+      "name": "Consolidate shared reader dispatch",
+      "group": "Shared facilities",
+      "status": "in_progress",
+      "required": true,
+      "important": true,
+      "why": "Required because JSON, XML, expression, math, and strip-literal readers must share one established dispatch.",
+      "blocker": null,
+      "priority": 5,
+      "urgency": 4,
+      "enables_or_needed_by": ["JSON", "XML", "expression", "math", "strip literal"]
+    },
+    {
+      "id": "process_broker_handle_ownership",
+      "name": "Centralize process broker ownership",
+      "group": "Shared facilities",
+      "status": "in_progress",
+      "required": true,
+      "important": true,
+      "why": "Required because LLS, LCP, LLC Remote, LLC IDE, and Blitter Search depend on one handle owner.",
+      "blocker": null,
+      "priority": 5,
+      "urgency": 4,
+      "enables_or_needed_by": ["LLS", "LCP", "LLC Remote", "LLC IDE", "Blitter Search"]
+    },
+    {
+      "id": "pointer_reference_slot_integration",
+      "name": "Integrate pointer/reference slot contract",
+      "group": "Shared facilities",
+      "status": "in_progress",
+      "required": true,
+      "important": true,
+      "why": "Required to keep the reference-slot contract consistent across LLT, LLC NN, and other reference consumers.",
+      "blocker": null,
+      "priority": 4,
+      "urgency": 4,
+      "enables_or_needed_by": ["LLT", "LLC NN", "reference consumers"]
+    },
+    {
+      "id": "pointer_accessor_recovery",
+      "name": "Recover broader pointer accessor implementation",
+      "group": "Recovery",
+      "status": "blocked",
+      "required": false,
+      "important": true,
+      "why": "Important for ownership safety and recovery of the lost established pointer behavior.",
+      "blocker": "No surviving source has been identified that proves the broader lost accessor rewrite.",
+      "priority": 3,
+      "urgency": 1,
+      "enables_or_needed_by": ["ownership safety", "historical recovery"]
+    },
+    {
+      "id": "gui_drag_resize_ownership",
+      "name": "Remove duplicate GUI drag/resize ownership",
+      "group": "Shared facilities",
+      "status": "in_progress",
+      "required": true,
+      "important": true,
+      "why": "Required to remove conflicting drag and resize ownership across consumers and keep one GUI behavior owner.",
+      "blocker": null,
+      "priority": 4,
+      "urgency": 3,
+      "enables_or_needed_by": ["LLC Samples", "LLT", "LLS Dashboard", "LLC NN"]
+    },
+    {
+      "id": "sgui_recovery",
+      "name": "Recover established SGUI behavior",
+      "group": "Shared facilities",
+      "status": "in_progress",
+      "required": true,
+      "important": true,
+      "why": "Required because LLC IDE, viewport consumers, and GUI applications depend on the established SGUI behavior.",
+      "blocker": null,
+      "priority": 5,
+      "urgency": 4,
+      "enables_or_needed_by": ["LLC IDE", "viewport consumers", "GUI applications"]
+    },
+    {
+      "id": "json_jen_build_manifests",
+      "name": "Consolidate JSON/JEN build manifests",
+      "group": "Build system",
+      "status": "in_progress",
+      "required": true,
+      "important": true,
+      "why": "Required for reproducible JEN, PEN, and JPJ builds and the consumer matrix.",
+      "blocker": null,
+      "priority": 4,
+      "urgency": 3,
+      "enables_or_needed_by": ["JEN", "PEN", "JPJ", "reproducible builds", "consumer matrix"]
+    },
+    {
+      "id": "llc_ide_integration",
+      "name": "Integrate LLC IDE",
+      "group": "Applications",
+      "status": "in_progress",
+      "required": false,
+      "important": true,
+      "why": "Important because it joins editor workflow, network configuration, and local consoles.",
+      "blocker": null,
+      "priority": 3,
+      "urgency": 2,
+      "enables_or_needed_by": ["editor workflow", "network configuration", "local consoles"]
+    },
+    {
+      "id": "local_remote_console_integration",
+      "name": "Unify local and remote console integration",
+      "group": "Applications",
+      "status": "in_progress",
+      "required": false,
+      "important": true,
+      "why": "Important because LLC IDE, LLC Remote, LLC Terminal, and the process broker need one console integration.",
+      "blocker": null,
+      "priority": 4,
+      "urgency": 3,
+      "enables_or_needed_by": ["LLC IDE", "LLC Remote", "LLC Terminal", "process broker"]
+    },
+    {
+      "id": "gnd_model_editor",
+      "name": "Integrate GND model editor",
+      "group": "Applications",
+      "status": "in_progress",
+      "required": false,
+      "important": true,
+      "why": "Important because it restores one model-editing path for GND, STL, and OBJ.",
+      "blocker": null,
+      "priority": 3,
+      "urgency": 2,
+      "enables_or_needed_by": ["model editing", "GND", "STL", "OBJ"]
+    },
+    {
+      "id": "lightning_neural_network",
+      "name": "Integrate Lightning Neural Network",
+      "group": "Applications",
+      "status": "in_progress",
+      "required": false,
+      "important": true,
+      "why": "Important because it enables hierarchical artifact indexing and the media catalog.",
+      "blocker": null,
+      "priority": 3,
+      "urgency": 2,
+      "enables_or_needed_by": ["hierarchical artifact index", "media catalog"]
+    },
+    {
+      "id": "ssiege_baseline_recovery",
+      "name": "Recover SsiegE on current baseline",
+      "group": "Applications",
+      "status": "in_progress",
+      "required": false,
+      "important": true,
+      "why": "Important because current-baseline recovery covers Windows, Linux, and the CPU renderer.",
+      "blocker": null,
+      "priority": 4,
+      "urgency": 3,
+      "enables_or_needed_by": ["SsiegE Windows", "SsiegE Linux", "CPU renderer"]
+    },
+    {
+      "id": "llc_remote_integration",
+      "name": "Consolidate LLC Remote integration",
+      "group": "Applications",
+      "status": "in_progress",
+      "required": false,
+      "important": true,
+      "why": "Important because remote commands, the connection GUI, and notification-area behavior need one integration.",
+      "blocker": null,
+      "priority": 4,
+      "urgency": 3,
+      "enables_or_needed_by": ["remote commands", "connection GUI", "notification area"]
+    },
+    {
+      "id": "windows_x64_platform_proof",
+      "name": "Prove Windows x64 platform",
+      "group": "Platforms",
+      "status": "in_progress",
+      "required": true,
+      "important": true,
+      "why": "Required for Windows release and merge acceptance.",
+      "blocker": null,
+      "priority": 5,
+      "urgency": 5,
+      "enables_or_needed_by": ["Windows release", "merge acceptance"]
+    },
+    {
+      "id": "linux_platform_proof",
+      "name": "Prove Linux platform",
+      "group": "Platforms",
+      "status": "blocked",
+      "required": false,
+      "important": true,
+      "why": "Important because XCB, framebuffer, and Linux clients depend on current-baseline platform proof.",
+      "blocker": "The current WSL client build stops before link at llc_reader.h:30 because str() overload resolution is ambiguous for a signed 7-bit character; physical FB0 acceptance also requires target hardware because WSL has no /dev/fb0.",
+      "priority": 4,
+      "urgency": 3,
+      "enables_or_needed_by": ["XCB", "framebuffer", "Linux clients"]
+    },
+    {
+      "id": "esp32_platform_proof",
+      "name": "Prove ESP32 platform",
+      "group": "Platforms",
+      "status": "in_progress",
+      "required": false,
+      "important": true,
+      "why": "Important because Gatewatch and the embedded build depend on the ESP32 platform path.",
+      "blocker": null,
+      "priority": 3,
+      "urgency": 2,
+      "enables_or_needed_by": ["Gatewatch", "embedded build"]
+    },
+    {
+      "id": "melina_platform_proof",
+      "name": "Prove MELINA platform",
+      "group": "Platforms",
+      "status": "planned",
+      "required": false,
+      "important": true,
+      "why": "Important because it proves the owned distribution and physical framebuffer runtime.",
+      "blocker": null,
+      "priority": 3,
+      "urgency": 1,
+      "enables_or_needed_by": ["own distribution", "framebuffer runtime"]
+    },
+    {
+      "id": "lls_roadmap_reconciliation",
+      "name": "Reconcile LLS roadmap with current evidence",
+      "group": "Governance",
+      "status": "planned",
+      "required": true,
+      "important": true,
+      "why": "Required so the LLS plan and service/dashboard next steps reflect current evidence.",
+      "blocker": null,
+      "priority": 4,
+      "urgency": 2,
+      "enables_or_needed_by": ["accurate LLS plan", "service/dashboard next steps"]
+    },
+    {
+      "id": "superseded_pr_retirement",
+      "name": "Retire superseded PRs",
+      "group": "Governance",
+      "status": "planned",
+      "required": false,
+      "important": true,
+      "why": "Important because retiring obsolete branches lowers review cost and restores branch clarity.",
+      "blocker": null,
+      "priority": 4,
+      "urgency": 3,
+      "enables_or_needed_by": ["lower review cost", "branch clarity"]
+    },
+    {
+      "id": "legacy_issue_revalidation",
+      "name": "Revalidate legacy issue backlog",
+      "group": "Governance",
+      "status": "not_planned",
+      "required": false,
+      "important": false,
+      "why": "Optional until legacy issues are revalidated into the active roadmap.",
+      "blocker": null,
+      "priority": 0,
+      "urgency": 0,
+      "enables_or_needed_by": ["backlog validation"]
+    }
+  ]
+}
+
+  </script>
+
+  <main class="sgui-workspace">
+    <section class="sgui-window roadmap-window" data-window-id="roadmap" data-window-title="Roadmap" aria-label="Roadmap viewport">
+      <header class="window-titlebar">
+        <span class="window-title">Roadmap</span>
+        <span class="window-tools">
+          <span class="window-readout"><span id="roadmap-window-count">0</span> visible</span>
+          <button class="window-control" data-window-command="minimize" type="button" title="Minimize Roadmap" aria-label="Minimize Roadmap">—</button>
+          <button class="window-control" data-window-command="maximize" type="button" title="Maximize Roadmap" aria-label="Maximize Roadmap">□</button>
+          <button class="window-control window-close" data-window-command="close" type="button" title="Close Roadmap" aria-label="Close Roadmap">×</button>
+        </span>
+      </header>
+      <div class="table-shell window-client" aria-live="polite">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Status</th>
+              <th scope="col">Flags</th>
+              <th scope="col">P / U</th>
+              <th scope="col">Targets</th>
+            </tr>
+          </thead>
+          <tbody id="roadmap-body"></tbody>
+        </table>
+        <div id="empty-state" class="empty-state" hidden>No items match these filters.</div>
+      </div>
+    </section>
+
+    <div class="viewport-stack">
+      <section class="sgui-window filter-window" data-window-id="filters" data-window-title="Filters" aria-label="Filter viewport">
+        <header class="window-titlebar">
+          <span class="window-title">Filters</span>
+          <span class="window-tools">
+            <button id="reset-filters" class="window-action" type="button">Reset</button>
+            <button class="window-control" data-window-command="minimize" type="button" title="Minimize Filters" aria-label="Minimize Filters">—</button>
+            <button class="window-control" data-window-command="maximize" type="button" title="Maximize Filters" aria-label="Maximize Filters">□</button>
+            <button class="window-control window-close" data-window-command="close" type="button" title="Close Filters" aria-label="Close Filters">×</button>
+          </span>
+        </header>
+        <div class="controls window-client">
+          <label class="search-field">
+            <span>Search</span>
+            <input id="search" type="search" placeholder="item, group, dependency, blocker" autocomplete="off">
+          </label>
+          <label>
+            <span>Status</span>
+            <select id="status-filter">
+              <option value="all">All statuses</option>
+              <option value="in_progress">In progress</option>
+              <option value="planned">Planned</option>
+              <option value="blocked">Blocked</option>
+              <option value="completed">Completed</option>
+              <option value="not_planned">Not planned</option>
+            </select>
+          </label>
+          <label>
+            <span>Group</span>
+            <select id="group-filter"><option value="all">All groups</option></select>
+          </label>
+          <label>
+            <span>Sort</span>
+            <select id="sort-order">
+              <option value="pressure">Priority, then urgency</option>
+              <option value="urgency">Urgency, then priority</option>
+              <option value="status">Status</option>
+              <option value="name">Name</option>
+            </select>
+          </label>
+          <label class="check-control"><input id="required-filter" type="checkbox"><span>Required only</span></label>
+          <label class="check-control"><input id="important-filter" type="checkbox"><span>Important only</span></label>
+        </div>
+      </section>
+
+      <section class="sgui-window inspector-window" data-window-id="inspector" data-window-title="Inspector" aria-label="Inspector viewport">
+        <header class="window-titlebar">
+          <span class="window-title">Inspector</span>
+          <span class="window-tools">
+            <span id="inspector-pressure" class="window-readout"></span>
+            <button class="window-control" data-window-command="minimize" type="button" title="Minimize Inspector" aria-label="Minimize Inspector">—</button>
+            <button class="window-control" data-window-command="maximize" type="button" title="Maximize Inspector" aria-label="Maximize Inspector">□</button>
+            <button class="window-control window-close" data-window-command="close" type="button" title="Close Inspector" aria-label="Close Inspector">×</button>
+          </span>
+        </header>
+        <div class="inspector-client window-client">
+          <div id="inspector-empty" class="inspector-empty">Select a roadmap item.</div>
+          <article id="inspector-content" class="inspector-content" hidden>
+            <div class="inspector-heading">
+              <span id="inspector-group" class="group-tag"></span>
+              <h2 id="inspector-name"></h2>
+              <code id="inspector-id"></code>
+            </div>
+            <div class="inspector-badges">
+              <span id="inspector-status" class="status-chip"></span>
+              <div id="inspector-flags" class="flag-list"></div>
+            </div>
+            <section class="inspector-section">
+              <h3>Why</h3>
+              <p id="inspector-why"></p>
+            </section>
+            <section id="inspector-blocker-section" class="inspector-section inspector-blocker" hidden>
+              <h3>Blocker</h3>
+              <p id="inspector-blocker"></p>
+            </section>
+            <section class="inspector-section">
+              <h3>Enables / needed by</h3>
+              <ul id="inspector-targets" class="inspector-targets"></ul>
+            </section>
+          </article>
+        </div>
+      </section>
+
+      <section class="sgui-window summary-window" data-window-id="status" data-window-title="Status" aria-label="Status viewport">
+        <header class="window-titlebar">
+          <span class="window-title">Status</span>
+          <span class="window-tools">
+            <button class="window-control" data-window-command="minimize" type="button" title="Minimize Status" aria-label="Minimize Status">—</button>
+            <button class="window-control" data-window-command="maximize" type="button" title="Maximize Status" aria-label="Maximize Status">□</button>
+            <button class="window-control window-close" data-window-command="close" type="button" title="Close Status" aria-label="Close Status">×</button>
+          </span>
+        </header>
+        <div class="summary-grid window-client">
+          <button class="summary-card summary-total" data-summary-filter="all" type="button"><span class="summary-label">Visible</span><strong id="summary-total">0</strong></button>
+          <button class="summary-card summary-progress" data-summary-filter="in_progress" type="button"><span class="summary-label">In progress</span><strong id="summary-progress">0</strong></button>
+          <button class="summary-card summary-blocked" data-summary-filter="blocked" type="button"><span class="summary-label">Blocked</span><strong id="summary-blocked">0</strong></button>
+          <button class="summary-card summary-required" data-required-filter="true" type="button"><span class="summary-label">Required</span><strong id="summary-required">0</strong></button>
+        </div>
+      </section>
+    </div>
+
+    <p id="load-error" class="load-error" role="alert" hidden></p>
+  </main>
+
+  <footer class="desktop-taskbar" aria-label="Viewport bar">
+    <span class="taskbar-label"><span class="taskbar-mark">F9</span> Viewports</span>
+    <button class="taskbar-window" data-taskbar-window="roadmap" type="button">Roadmap</button>
+    <button class="taskbar-window" data-taskbar-window="filters" type="button">Filters</button>
+    <button class="taskbar-window" data-taskbar-window="inspector" type="button">Inspector</button>
+    <button class="taskbar-window" data-taskbar-window="status" type="button">Status</button>
+    <span class="taskbar-hint">drag title · double-click maximize · resize corner</span>
+  </footer>
+
+  <template id="roadmap-row-template">
+    <tr class="roadmap-row" tabindex="0" aria-selected="false">
+      <td data-label="Item" class="item-cell">
+        <span class="group-tag"></span>
+        <strong class="item-name"></strong>
+        <code class="item-id"></code>
+      </td>
+      <td data-label="Status"><span class="status-chip"></span></td>
+      <td data-label="Flags"><div class="flag-list"></div></td>
+      <td data-label="Priority / urgency"><div class="pressure-pair"></div></td>
+      <td data-label="Targets"><span class="target-count"></span></td>
+    </tr>
+  </template>
+</body>
+</html>

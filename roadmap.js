@@ -1,0 +1,439 @@
+"use strict";
+
+const statusLabels = {
+  planned: "Planned",
+  in_progress: "In progress",
+  blocked: "Blocked",
+  completed: "Completed",
+  not_planned: "Not planned"
+};
+
+const statusOrder = {
+  blocked: 0,
+  in_progress: 1,
+  planned: 2,
+  completed: 3,
+  not_planned: 4
+};
+
+const state = {
+  items: [],
+  query: "",
+  status: "all",
+  group: "all",
+  requiredOnly: false,
+  importantOnly: false,
+  sort: "pressure",
+  selectedId: null
+};
+
+const elements = Object.fromEntries([
+  "updated-label",
+  "summary-total",
+  "summary-progress",
+  "summary-blocked",
+  "summary-required",
+  "search",
+  "status-filter",
+  "group-filter",
+  "sort-order",
+  "required-filter",
+  "important-filter",
+  "reset-filters",
+  "roadmap-window-count",
+  "inspector-empty",
+  "inspector-content",
+  "inspector-group",
+  "inspector-name",
+  "inspector-id",
+  "inspector-status",
+  "inspector-flags",
+  "inspector-pressure",
+  "inspector-why",
+  "inspector-blocker-section",
+  "inspector-blocker",
+  "inspector-targets",
+  "json-file",
+  "roadmap-data",
+  "load-error",
+  "roadmap-body",
+  "empty-state",
+  "roadmap-row-template"
+].map(id => [id, document.getElementById(id)]));
+
+const normalize = value => String(value ?? "").toLocaleLowerCase();
+
+const matchesSearch = item => normalize([
+  item.id,
+  item.name,
+  item.group,
+  item.status,
+  item.why,
+  item.blocker,
+  ...(item.enables_or_needed_by ?? [])
+].join(" ")).includes(state.query);
+
+const compareItems = (left, right) => {
+  const nameOrder = left.name.localeCompare(right.name);
+
+  if (state.sort === "name") return nameOrder;
+  if (state.sort === "status") return (statusOrder[left.status] - statusOrder[right.status]) || nameOrder;
+  if (state.sort === "urgency") return (right.urgency - left.urgency) || (right.priority - left.priority) || nameOrder;
+  return (right.priority - left.priority) || (right.urgency - left.urgency) || nameOrder;
+};
+
+const visibleItems = () => state.items
+  .filter(item => state.status === "all" || item.status === state.status)
+  .filter(item => state.group === "all" || item.group === state.group)
+  .filter(item => !state.requiredOnly || item.required)
+  .filter(item => !state.importantOnly || item.important)
+  .filter(matchesSearch)
+  .sort(compareItems);
+
+const textNode = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.textContent = text;
+  return node;
+};
+
+const pressureNode = (priority, urgency) => {
+  const pressure = document.createElement("div");
+  pressure.className = "pressure-pair";
+  pressure.setAttribute("aria-label", `Priority ${priority} of 5, urgency ${urgency} of 5`);
+  pressure.append(
+    textNode("span", `pressure-value pressure-score-${priority}`, String(priority)),
+    textNode("span", "pressure-separator", "/"),
+    textNode("span", `pressure-value pressure-score-${urgency}`, String(urgency))
+  );
+  return pressure;
+};
+
+const flagNodes = item => {
+  const flags = [
+    item.required ? textNode("span", "flag flag-required", "Required") : null,
+    item.important ? textNode("span", "flag flag-important", "Important") : null
+  ].filter(Boolean);
+
+  return flags.length ? flags : [textNode("span", "flag flag-none", "Optional")];
+};
+
+const renderItem = item => {
+  const row = elements["roadmap-row-template"].content.firstElementChild.cloneNode(true);
+  row.dataset.status = item.status;
+  row.dataset.itemId = item.id;
+  row.setAttribute("aria-selected", String(item.id === state.selectedId));
+  row.querySelector(".group-tag").textContent = item.group;
+  row.querySelector(".item-name").textContent = item.name;
+  row.querySelector(".item-id").textContent = item.id;
+  row.addEventListener("click", () => {
+    state.selectedId = item.id;
+    render();
+    activateViewport(viewportNodes.get("inspector"));
+  });
+  row.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    state.selectedId = item.id;
+    render();
+    activateViewport(viewportNodes.get("inspector"));
+  });
+
+  const status = row.querySelector(".status-chip");
+  status.className = `status-chip status-${item.status}`;
+  status.textContent = statusLabels[item.status] ?? item.status;
+
+  row.querySelector(".flag-list").append(...flagNodes(item));
+  row.querySelector(".pressure-pair").replaceWith(pressureNode(item.priority, item.urgency));
+  row.querySelector(".target-count").textContent = `${item.enables_or_needed_by.length} target${item.enables_or_needed_by.length === 1 ? "" : "s"}`;
+  return row;
+};
+
+const renderInspector = item => {
+  elements["inspector-empty"].hidden = Boolean(item);
+  elements["inspector-content"].hidden = !item;
+  elements["inspector-pressure"].textContent = item ? `P ${item.priority} / U ${item.urgency}` : "";
+  if (!item) return;
+
+  elements["inspector-group"].textContent = item.group;
+  elements["inspector-name"].textContent = item.name;
+  elements["inspector-id"].textContent = item.id;
+  elements["inspector-status"].className = `status-chip status-${item.status}`;
+  elements["inspector-status"].textContent = statusLabels[item.status] ?? item.status;
+  elements["inspector-flags"].replaceChildren(...flagNodes(item));
+  elements["inspector-why"].textContent = item.why;
+  elements["inspector-blocker-section"].hidden = !item.blocker;
+  elements["inspector-blocker"].textContent = item.blocker ?? "";
+  elements["inspector-targets"].replaceChildren(...item.enables_or_needed_by.map(value =>
+    textNode("li", "", value)
+  ));
+};
+
+const updateSummary = items => {
+  elements["summary-total"].textContent = items.length;
+  elements["summary-progress"].textContent = items.filter(item => item.status === "in_progress").length;
+  elements["summary-blocked"].textContent = items.filter(item => item.status === "blocked").length;
+  elements["summary-required"].textContent = items.filter(item => item.required).length;
+};
+
+const updateActiveSummary = () => {
+  document.querySelectorAll("[data-summary-filter]").forEach(button => {
+    button.classList.toggle("is-active", button.dataset.summaryFilter === state.status);
+  });
+  document.querySelector("[data-required-filter]").classList.toggle("is-active", state.requiredOnly);
+};
+
+const render = () => {
+  const items = visibleItems();
+  if (!items.some(item => item.id === state.selectedId)) state.selectedId = items[0]?.id ?? null;
+  elements["roadmap-body"].replaceChildren(...items.map(renderItem));
+  elements["roadmap-window-count"].textContent = items.length;
+  elements["empty-state"].hidden = items.length !== 0;
+  updateSummary(items);
+  updateActiveSummary();
+  renderInspector(items.find(item => item.id === state.selectedId));
+};
+
+const validateRoadmap = data => {
+  if (!data || !Array.isArray(data.items)) throw new Error("roadmap.json has no items array.");
+  const allowed = new Set(data.statuses ?? Object.keys(statusLabels));
+  const invalid = data.items.find(item =>
+    !item.id ||
+    !item.name ||
+    typeof item.why !== "string" || !item.why.trim() ||
+    (item.blocker !== null && (typeof item.blocker !== "string" || !item.blocker.trim())) ||
+    (item.status === "blocked") !== Boolean(item.blocker) ||
+    !allowed.has(item.status) ||
+    !Number.isInteger(item.priority) ||
+    !Number.isInteger(item.urgency) ||
+    item.priority < 0 || item.priority > 5 ||
+    item.urgency < 0 || item.urgency > 5 ||
+    !Array.isArray(item.enables_or_needed_by)
+  );
+  if (invalid) throw new Error(`Invalid roadmap item: ${invalid.id ?? "unknown"}.`);
+  return data;
+};
+
+const populateGroups = items => {
+  const groups = [...new Set(items.map(item => item.group))].sort();
+  const options = groups.map(group => {
+    const option = document.createElement("option");
+    option.value = group;
+    option.textContent = group;
+    return option;
+  });
+  elements["group-filter"].replaceChildren(
+    Object.assign(document.createElement("option"), { value: "all", textContent: "All groups" }),
+    ...options
+  );
+};
+
+const applyData = rawData => {
+  const data = validateRoadmap(rawData);
+  state.items = data.items;
+  elements["updated-label"].textContent = `Data ${data.updated} · schema ${data.schema_version}`;
+  elements["load-error"].hidden = true;
+  populateGroups(data.items);
+  render();
+};
+
+const showLoadError = error => {
+  elements["load-error"].hidden = false;
+  elements["load-error"].textContent = `${error.message} Use Load JSON and select roadmap.json.`;
+  elements["updated-label"].textContent = "JSON not loaded";
+};
+
+const loadRoadmapDocument = () => {
+  try {
+    applyData(JSON.parse(elements["roadmap-data"].textContent));
+  } catch (error) {
+    showLoadError(error);
+  }
+};
+
+elements.search.addEventListener("input", event => {
+  state.query = normalize(event.target.value.trim());
+  render();
+});
+
+elements["status-filter"].addEventListener("change", event => {
+  state.status = event.target.value;
+  render();
+});
+
+elements["group-filter"].addEventListener("change", event => {
+  state.group = event.target.value;
+  render();
+});
+
+elements["sort-order"].addEventListener("change", event => {
+  state.sort = event.target.value;
+  render();
+});
+
+elements["required-filter"].addEventListener("change", event => {
+  state.requiredOnly = event.target.checked;
+  render();
+});
+
+elements["important-filter"].addEventListener("change", event => {
+  state.importantOnly = event.target.checked;
+  render();
+});
+
+elements["reset-filters"].addEventListener("click", () => {
+  state.query = "";
+  state.status = "all";
+  state.group = "all";
+  state.requiredOnly = false;
+  state.importantOnly = false;
+  state.sort = "pressure";
+  elements.search.value = "";
+  elements["status-filter"].value = "all";
+  elements["group-filter"].value = "all";
+  elements["required-filter"].checked = false;
+  elements["important-filter"].checked = false;
+  elements["sort-order"].value = "pressure";
+  render();
+});
+
+document.querySelectorAll("[data-summary-filter]").forEach(button => {
+  button.addEventListener("click", () => {
+    state.status = button.dataset.summaryFilter;
+    elements["status-filter"].value = state.status;
+    render();
+  });
+});
+
+document.querySelector("[data-required-filter]").addEventListener("click", () => {
+  state.requiredOnly = !state.requiredOnly;
+  elements["required-filter"].checked = state.requiredOnly;
+  render();
+});
+
+const desktop = document.querySelector(".sgui-workspace");
+const viewportNodes = new Map([...document.querySelectorAll(".sgui-window")].map(node => [node.dataset.windowId, node]));
+let viewportZ = 20;
+
+const updateViewportBar = () => {
+  document.querySelectorAll("[data-taskbar-window]").forEach(button => {
+    const viewport = viewportNodes.get(button.dataset.taskbarWindow);
+    button.classList.toggle("is-active", viewport?.classList.contains("is-active"));
+    button.classList.toggle("is-minimized", viewport?.classList.contains("is-minimized"));
+    button.classList.toggle("is-closed", viewport?.classList.contains("is-closed"));
+  });
+};
+
+const activateViewport = viewport => {
+  if (!viewport || viewport.classList.contains("is-closed")) return;
+  document.querySelectorAll(".sgui-window.is-active").forEach(node => node.classList.remove("is-active"));
+  viewport.classList.add("is-active");
+  viewport.style.zIndex = String(++viewportZ);
+  updateViewportBar();
+};
+
+const setViewportMaximized = (viewport, maximized) => {
+  viewport.classList.remove("is-minimized", "is-closed");
+  viewport.classList.toggle("is-maximized", maximized);
+  const button = viewport.querySelector('[data-window-command="maximize"]');
+  button.textContent = maximized ? "❐" : "□";
+  button.title = `${maximized ? "Restore" : "Maximize"} ${viewport.dataset.windowTitle}`;
+  button.setAttribute("aria-label", button.title);
+  activateViewport(viewport);
+};
+
+viewportNodes.forEach(viewport => {
+  const titlebar = viewport.querySelector(".window-titlebar");
+
+  viewport.addEventListener("pointerdown", () => activateViewport(viewport));
+
+  titlebar.addEventListener("dblclick", event => {
+    if (event.target.closest("button")) return;
+    setViewportMaximized(viewport, !viewport.classList.contains("is-maximized"));
+  });
+
+  titlebar.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || event.target.closest("button") || viewport.classList.contains("is-maximized")) return;
+    activateViewport(viewport);
+    const desktopBounds = desktop.getBoundingClientRect();
+    const viewportBounds = viewport.getBoundingClientRect();
+    const start = {
+      pointerX: event.clientX,
+      pointerY: event.clientY,
+      left: viewportBounds.left - desktopBounds.left,
+      top: viewportBounds.top - desktopBounds.top
+    };
+
+    titlebar.setPointerCapture(event.pointerId);
+    const move = moveEvent => {
+      const minimumVisible = Math.min(140, viewportBounds.width);
+      const left = Math.max(-viewportBounds.width + minimumVisible, Math.min(desktop.clientWidth - minimumVisible, start.left + moveEvent.clientX - start.pointerX));
+      const top = Math.max(0, Math.min(desktop.clientHeight - 30, start.top + moveEvent.clientY - start.pointerY));
+      viewport.style.left = `${Math.round(left)}px`;
+      viewport.style.top = `${Math.round(top)}px`;
+      viewport.style.right = "auto";
+      viewport.style.bottom = "auto";
+    };
+    const finish = finishEvent => {
+      titlebar.removeEventListener("pointermove", move);
+      titlebar.removeEventListener("pointerup", finish);
+      titlebar.removeEventListener("pointercancel", finish);
+      if (titlebar.hasPointerCapture(finishEvent.pointerId)) titlebar.releasePointerCapture(finishEvent.pointerId);
+    };
+    titlebar.addEventListener("pointermove", move);
+    titlebar.addEventListener("pointerup", finish);
+    titlebar.addEventListener("pointercancel", finish);
+    event.preventDefault();
+  });
+
+  viewport.querySelectorAll("[data-window-command]").forEach(button => {
+    button.addEventListener("click", () => {
+      const command = button.dataset.windowCommand;
+      if (command === "maximize") {
+        setViewportMaximized(viewport, !viewport.classList.contains("is-maximized"));
+        return;
+      }
+      if (command === "minimize") {
+        viewport.classList.remove("is-maximized");
+        viewport.classList.toggle("is-minimized");
+        activateViewport(viewport);
+        updateViewportBar();
+        return;
+      }
+      viewport.classList.add("is-closed");
+      viewport.classList.remove("is-active", "is-minimized", "is-maximized");
+      updateViewportBar();
+    });
+  });
+});
+
+document.querySelectorAll("[data-taskbar-window]").forEach(button => {
+  button.addEventListener("click", () => {
+    const viewport = viewportNodes.get(button.dataset.taskbarWindow);
+    if (viewport.classList.contains("is-closed") || viewport.classList.contains("is-minimized")) {
+      viewport.classList.remove("is-closed", "is-minimized");
+      activateViewport(viewport);
+      return;
+    }
+    if (viewport.classList.contains("is-active")) {
+      viewport.classList.add("is-minimized");
+      viewport.classList.remove("is-maximized", "is-active");
+      updateViewportBar();
+      return;
+    }
+    activateViewport(viewport);
+  });
+});
+
+activateViewport(viewportNodes.get("inspector"));
+
+elements["json-file"].addEventListener("change", event => {
+  const [file] = event.target.files;
+  if (!file) return;
+  file.text()
+    .then(JSON.parse)
+    .then(applyData)
+    .catch(showLoadError);
+});
+
+loadRoadmapDocument();
