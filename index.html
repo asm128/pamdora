@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="dark">
   <title>LLC Roadmap</title>
   <link rel="stylesheet" href="roadmap.css">
+  <script src="mercadolibre-categories.js" defer></script>
   <script src="roadmap.js" defer></script>
 </head>
 <body>
@@ -469,6 +470,61 @@
       </section>
     </div>
 
+    <section class="sgui-window catalog-window" data-window-id="catalog" data-window-title="Mercado Libre MLA" aria-label="Mercado Libre Argentina category catalog">
+      <header class="window-titlebar">
+        <span class="window-title">Mercado Libre MLA · LLC local index</span>
+        <span class="window-tools">
+          <span class="window-readout"><span id="catalog-window-count">0</span> local rows</span>
+          <button class="window-control" data-window-command="minimize" type="button" title="Minimize Mercado Libre MLA" aria-label="Minimize Mercado Libre MLA">—</button>
+          <button class="window-control" data-window-command="maximize" type="button" title="Maximize Mercado Libre MLA" aria-label="Maximize Mercado Libre MLA">□</button>
+          <button class="window-control window-close" data-window-command="close" type="button" title="Close Mercado Libre MLA" aria-label="Close Mercado Libre MLA">×</button>
+        </span>
+      </header>
+      <div class="catalog-client window-client">
+        <form id="catalog-search-form" class="catalog-searchbar" role="search">
+          <label for="catalog-search">Search all 12,375 MLA categories locally</label>
+          <input id="catalog-search" type="search" placeholder="type a name, path, ID, or catalog domain" autocomplete="off" autofocus>
+          <span id="catalog-search-time" class="catalog-search-time">ready</span>
+        </form>
+        <div class="catalog-grid">
+          <section class="catalog-results-shell" aria-label="Local search results">
+            <div class="catalog-result-heading">
+              <strong id="catalog-result-count">0 matches</strong>
+              <span id="catalog-result-note"></span>
+            </div>
+            <div class="catalog-result-scroll">
+              <table class="catalog-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Category</th>
+                    <th scope="col">Path</th>
+                    <th scope="col">Listings</th>
+                  </tr>
+                </thead>
+                <tbody id="catalog-results"></tbody>
+              </table>
+            </div>
+          </section>
+          <aside class="catalog-detail" aria-label="Selected category">
+            <div id="catalog-detail-empty" class="catalog-detail-empty">Select a category.</div>
+            <article id="catalog-detail-content" hidden>
+              <p class="catalog-detail-label">MLA category</p>
+              <h2 id="catalog-detail-name"></h2>
+              <code id="catalog-detail-id"></code>
+              <dl class="catalog-facts">
+                <div><dt>Full path</dt><dd id="catalog-detail-path"></dd></div>
+                <div><dt>Listings reported by API</dt><dd id="catalog-detail-items"></dd></div>
+                <div><dt>Direct children</dt><dd id="catalog-detail-children"></dd></div>
+                <div><dt>Catalog domain</dt><dd id="catalog-detail-domain"></dd></div>
+              </dl>
+              <a id="catalog-detail-link" class="catalog-link" target="_blank" rel="noreferrer">Open official category ↗</a>
+              <p class="catalog-boundary">This is the complete MLA taxonomy, searched without a runtime request. It is not yet the product/listing corpus.</p>
+            </article>
+          </aside>
+        </div>
+      </div>
+    </section>
+
     <p id="load-error" class="load-error" role="alert" hidden></p>
   </main>
 
@@ -478,6 +534,7 @@
     <button class="taskbar-window" data-taskbar-window="filters" type="button">Filters</button>
     <button class="taskbar-window" data-taskbar-window="inspector" type="button">Inspector</button>
     <button class="taskbar-window" data-taskbar-window="status" type="button">Status</button>
+    <button class="taskbar-window" data-taskbar-window="catalog" type="button">MLA Catalog</button>
     <span class="taskbar-hint">drag title · double-click maximize · resize corner</span>
   </footer>
 
@@ -492,6 +549,14 @@
       <td data-label="Flags"><div class="flag-list"></div></td>
       <td data-label="Priority / urgency"><div class="pressure-pair"></div></td>
       <td data-label="Targets"><span class="target-count"></span></td>
+    </tr>
+  </template>
+
+  <template id="catalog-row-template">
+    <tr class="catalog-row" tabindex="0" aria-selected="false">
+      <td><span class="catalog-row-name"></span><code class="catalog-row-id"></code></td>
+      <td class="catalog-row-path"></td>
+      <td class="catalog-row-items"></td>
     </tr>
   </template>
 </body>
