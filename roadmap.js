@@ -58,7 +58,24 @@ const elements = Object.fromEntries([
   "load-error",
   "roadmap-body",
   "empty-state",
-  "roadmap-row-template"
+  "roadmap-row-template",
+  "catalog-window-count",
+  "catalog-search-form",
+  "catalog-search",
+  "catalog-search-time",
+  "catalog-result-count",
+  "catalog-result-note",
+  "catalog-results",
+  "catalog-detail-empty",
+  "catalog-detail-content",
+  "catalog-detail-name",
+  "catalog-detail-id",
+  "catalog-detail-path",
+  "catalog-detail-items",
+  "catalog-detail-children",
+  "catalog-detail-domain",
+  "catalog-detail-link",
+  "catalog-row-template"
 ].map(id => [id, document.getElementById(id)]));
 
 const normalize = value => String(value ?? "").toLocaleLowerCase();
@@ -311,6 +328,83 @@ document.querySelector("[data-required-filter]").addEventListener("click", () =>
   render();
 });
 
+const catalog = globalThis.mercadoLibreCatalog;
+const catalogRows = catalog?.rows ?? [];
+const catalogNames = catalog?.names ?? [];
+const catalogIndices = catalog?.indices ?? [];
+const catalogNumber = new Intl.NumberFormat("es-AR");
+const catalogDisplayLimit = 250;
+let catalogSelectedIndex = null;
+if (catalogRows.length && catalog?.index_engine !== "llc_index") {
+  throw new Error("The Mercado Libre catalog is not backed by LLC llc_index.");
+}
+
+const renderCatalogDetail = index => {
+  const row = catalogRows[index];
+  elements["catalog-detail-empty"].hidden = Boolean(row);
+  elements["catalog-detail-content"].hidden = !row;
+  if (!row) return;
+  elements["catalog-detail-name"].textContent = row[1];
+  elements["catalog-detail-id"].textContent = row[0];
+  elements["catalog-detail-path"].textContent = row[2];
+  elements["catalog-detail-items"].textContent = catalogNumber.format(row[3]);
+  elements["catalog-detail-children"].textContent = catalogNumber.format(row[4]);
+  elements["catalog-detail-domain"].textContent = row[6] || "Not assigned";
+  elements["catalog-detail-link"].href = row[5];
+};
+
+const renderCatalogRow = index => {
+  const item = catalogRows[index];
+  const row = elements["catalog-row-template"].content.firstElementChild.cloneNode(true);
+  row.dataset.catalogIndex = String(index);
+  row.setAttribute("aria-selected", String(index === catalogSelectedIndex));
+  row.querySelector(".catalog-row-name").textContent = item[1];
+  row.querySelector(".catalog-row-id").textContent = item[0];
+  row.querySelector(".catalog-row-path").textContent = item[2];
+  row.querySelector(".catalog-row-items").textContent = catalogNumber.format(item[3]);
+  const select = () => {
+    catalogSelectedIndex = index;
+    elements["catalog-results"].querySelectorAll("[aria-selected=true]").forEach(node => node.setAttribute("aria-selected", "false"));
+    row.setAttribute("aria-selected", "true");
+    renderCatalogDetail(index);
+  };
+  row.addEventListener("click", select);
+  row.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    select();
+  });
+  return row;
+};
+
+// Same Obelisco postings consumer used by the Factor Nine profile: union matching words, then render local rows.
+const searchCatalog = textToFind => {
+  const started = performance.now();
+  const wordsToFind = normalize(textToFind).split(/\s+/).filter(Boolean);
+  const matches = new Set();
+  if (!wordsToFind.length) catalogRows.forEach((_row, index) => matches.add(index));
+  else catalogNames.forEach((name, index) => {
+    if (wordsToFind.some(word => name.includes(word))) catalogIndices[index].forEach(item => matches.add(item));
+  });
+
+  const shown = [];
+  catalogRows.some((_row, index) => {
+    if (matches.has(index)) shown.push(index);
+    return shown.length === catalogDisplayLimit;
+  });
+  if (!matches.has(catalogSelectedIndex)) catalogSelectedIndex = shown[0] ?? null;
+  elements["catalog-results"].replaceChildren(...shown.map(renderCatalogRow));
+  elements["catalog-result-count"].textContent = `${catalogNumber.format(matches.size)} match${matches.size === 1 ? "" : "es"}`;
+  elements["catalog-result-note"].textContent = matches.size > shown.length ? `showing first ${catalogNumber.format(shown.length)}` : "all shown";
+  elements["catalog-search-time"].textContent = `${(performance.now() - started).toFixed(2)} ms · LLC index · zero requests`;
+  renderCatalogDetail(catalogSelectedIndex);
+};
+
+elements["catalog-search-form"].addEventListener("submit", event => event.preventDefault());
+elements["catalog-search"].addEventListener("input", event => searchCatalog(event.target.value));
+elements["catalog-window-count"].textContent = catalogNumber.format(catalogRows.length);
+searchCatalog("");
+
 const desktop = document.querySelector(".sgui-workspace");
 const viewportNodes = new Map([...document.querySelectorAll(".sgui-window")].map(node => [node.dataset.windowId, node]));
 let viewportZ = 20;
@@ -425,7 +519,7 @@ document.querySelectorAll("[data-taskbar-window]").forEach(button => {
   });
 });
 
-activateViewport(viewportNodes.get("inspector"));
+activateViewport(viewportNodes.get("catalog"));
 
 elements["json-file"].addEventListener("change", event => {
   const [file] = event.target.files;
