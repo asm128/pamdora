@@ -40,6 +40,15 @@
     "cache_disabled": true,
     "search_network_offline": true,
     "version_order": "alternated by trial",
+    "comparison_basis": "PowerShell reference cost normalized to 1.000",
+    "normalized_cost": {
+      "median_search": {"current": 0.8372093023255814, "reference": 1.0},
+      "mean_search": {"current": 0.754612288429491, "reference": 1.0},
+      "p95_search": {"current": 0.7731958762886598, "reference": 1.0},
+      "imp_identical_results": {"current": 0.7230769230769231, "reference": 1.0},
+      "page_initialization": {"current": 1.017174957397545, "reference": 1.0}
+    },
+    "scope_limit": "Observed on the 12,375-row category taxonomy; full product-corpus persistence is unmeasured.",
     "total_search_samples_per_version": 8000,
     "total_page_loads_per_version": 40,
     "validation_pass": {

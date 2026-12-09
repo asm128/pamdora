@@ -30,18 +30,10 @@ The browser search and result renderer are otherwise the same. The reference cop
 
 Two independent offline Chrome runs measured 8,000 searches per version and 40 page loads per version. Each search run alternated version order and included warmup cycles.
 
-The larger validation pass used 12 alternating browser realms and 4,800 measured searches per version:
+With the PowerShell reference cost normalized to `1.000`, the larger validation pass observed LLC median search cost `0.837`, mean cost `0.755`, and p95 cost `0.773`. For the identical-result `imp` query, LLC cost was `0.723`: the same 337 rows for 27.7% less computation time. Page initialization cost was `1.017`, so no startup improvement is claimed.
 
-| Full input and render time | LLC current | PowerShell reference | LLC reduction |
-|---|---:|---:|---:|
-| Median | 3.60 ms | 4.30 ms | 16.3% |
-| Mean | 3.71 ms | 4.92 ms | 24.5% |
-| 95th percentile | 7.50 ms | 9.70 ms | 22.7% |
-
-The LLC build had a lower median in all 12 alternating trials. For the screenshot query `imp`, both versions returned the same 337 rows; LLC measured 4.70 ms median versus 6.50 ms. The exact `computadoras`, `limpieza`, `MLA86838`, and zero-result `zzzzzz` comparisons also returned identical result counts and were faster with LLC.
-
-Page-load medians were effectively tied: 311 ms for LLC and 306 ms for the reference in the validation run, with much larger run-to-run noise. The evidence supports a search-response improvement, not a page-load improvement.
+The LLC build had a lower median in all 12 alternating trials. The exact `computadoras`, `limpieza`, `MLA86838`, and zero-result `zzzzzz` comparisons also returned identical result counts and were faster with LLC. These are substantial measured reductions for this taxonomy workload; their persistence on a full product corpus remains unmeasured.
 
 There is also a result-quality difference. Unaccented `vehiculos` returns 3,360 rows with LLC and zero with the reference because LLC includes the normalized alias. Broad `i` and `im` prefixes also differ because the LLC vocabulary contains additional aliases.
 
-The structured numbers are in [comparison.json](comparison.json). Full raw evidence is stored in the Offerwright task record under `evidence/accomplishments/reference-comparison` and `reference-comparison-validation`.
+The structured comparison is in [comparison.json](comparison.json). The complete benchmark code and raw evidence are preserved in [benchmarks](benchmarks/README.md).

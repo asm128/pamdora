@@ -1,0 +1,153 @@
+﻿{
+    "pass":  true,
+    "initial":  {
+                    "ready":  12375,
+                    "indexEngine":  "llc_index",
+                    "terms":  24212,
+                    "active":  true,
+                    "window":  {
+                                   "x":  76.796875,
+                                   "y":  84.078125,
+                                   "width":  1766.390625,
+                                   "height":  921.828125
+                               },
+                    "workspace":  {
+                                      "x":  0,
+                                      "y":  44,
+                                      "width":  1920,
+                                      "height":  1002
+                                  },
+                    "body":  {
+                                 "width":  1920,
+                                 "height":  1080,
+                                 "viewportWidth":  1920,
+                                 "viewportHeight":  1080,
+                                 "scrollX":  0,
+                                 "scrollY":  0
+                             },
+                    "query":  "",
+                    "count":  "12.375 matches",
+                    "note":  "showing first 250",
+                    "time":  "57.40 ms · LLC index · zero requests",
+                    "visibleRows":  250,
+                    "selected":  "Alimentos y Bebidas",
+                    "selectedId":  "MLA1403",
+                    "resources":  [
+
+                                  ],
+                    "source":  "file:///D:/enterprise/factor_nine_focus/index.html"
+                },
+    "searched":  {
+                     "ready":  12375,
+                     "indexEngine":  "llc_index",
+                     "terms":  24212,
+                     "active":  true,
+                     "window":  {
+                                    "x":  76.796875,
+                                    "y":  84.078125,
+                                    "width":  1766.390625,
+                                    "height":  921.828125
+                                },
+                     "workspace":  {
+                                       "x":  0,
+                                       "y":  44,
+                                       "width":  1920,
+                                       "height":  1002
+                                   },
+                     "body":  {
+                                  "width":  1920,
+                                  "height":  1080,
+                                  "viewportWidth":  1920,
+                                  "viewportHeight":  1080,
+                                  "scrollX":  0,
+                                  "scrollY":  0
+                              },
+                     "query":  "computadoras",
+                     "count":  "4 matches",
+                     "note":  "all shown",
+                     "time":  "10.90 ms · LLC index · zero requests",
+                     "visibleRows":  4,
+                     "selected":  "Ciclocomputadoras",
+                     "selectedId":  "MLA371883",
+                     "resources":  [
+
+                                   ],
+                     "source":  "file:///D:/enterprise/factor_nine_focus/index.html"
+                 },
+    "selected":  {
+                     "ready":  12375,
+                     "indexEngine":  "llc_index",
+                     "terms":  24212,
+                     "active":  true,
+                     "window":  {
+                                    "x":  76.796875,
+                                    "y":  84.078125,
+                                    "width":  1766.390625,
+                                    "height":  921.828125
+                                },
+                     "workspace":  {
+                                       "x":  0,
+                                       "y":  44,
+                                       "width":  1920,
+                                       "height":  1002
+                                   },
+                     "body":  {
+                                  "width":  1920,
+                                  "height":  1080,
+                                  "viewportWidth":  1920,
+                                  "viewportHeight":  1080,
+                                  "scrollX":  0,
+                                  "scrollY":  0
+                              },
+                     "query":  "computadoras",
+                     "count":  "4 matches",
+                     "note":  "all shown",
+                     "time":  "10.90 ms · LLC index · zero requests",
+                     "visibleRows":  4,
+                     "selected":  "Computadoras Didácticas",
+                     "selectedId":  "MLA90331",
+                     "resources":  [
+
+                                   ],
+                     "source":  "file:///D:/enterprise/factor_nine_focus/index.html"
+                 },
+    "maximized":  {
+                      "ready":  12375,
+                      "indexEngine":  "llc_index",
+                      "terms":  24212,
+                      "active":  true,
+                      "window":  {
+                                     "x":  0,
+                                     "y":  44,
+                                     "width":  1920,
+                                     "height":  1002
+                                 },
+                      "workspace":  {
+                                        "x":  0,
+                                        "y":  44,
+                                        "width":  1920,
+                                        "height":  1002
+                                    },
+                      "body":  {
+                                   "width":  1920,
+                                   "height":  1080,
+                                   "viewportWidth":  1920,
+                                   "viewportHeight":  1080,
+                                   "scrollX":  0,
+                                   "scrollY":  0
+                               },
+                      "query":  "computadoras",
+                      "count":  "4 matches",
+                      "note":  "all shown",
+                      "time":  "10.90 ms · LLC index · zero requests",
+                      "visibleRows":  4,
+                      "selected":  "Computadoras Didácticas",
+                      "selectedId":  "MLA90331",
+                      "resources":  [
+
+                                    ],
+                      "source":  "file:///D:/enterprise/factor_nine_focus/index.html"
+                  },
+    "offlineDuringSearch":  true,
+    "runtimeResourceDelta":  0
+}

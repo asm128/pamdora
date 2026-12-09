@@ -1,0 +1,521 @@
+﻿{
+    "pass":  true,
+    "method":  {
+                   "browser":  "Google Chrome headless via DevTools Protocol",
+                   "cacheDisabled":  true,
+                   "searchNetworkOffline":  true,
+                   "viewport":  "1920x1080@1x",
+                   "loadTrialsPerVersion":  20,
+                   "searchTrialsPerVersion":  12,
+                   "warmupCyclesPerTrial":  10,
+                   "measuredCyclesPerTrial":  50,
+                   "queries":  [
+                                   "i",
+                                   "im",
+                                   "imp",
+                                   "computadoras",
+                                   "vehiculos",
+                                   "limpieza",
+                                   "MLA86838",
+                                   "zzzzzz"
+                               ],
+                   "searchSamplesPerVersion":  4800,
+                   "order":  "alternated by trial"
+               },
+    "versions":  {
+                     "current":  {
+                                     "url":  "file:///D:/enterprise/factor_nine_focus/index.html",
+                                     "engine":  "llc_index",
+                                     "terms":  24212,
+                                     "bytes":  3011432,
+                                     "sha256":  "b9b55a551db2e41d98daa6cf16d64cee2e476209e3a008bd375864c333e8abf5"
+                                 },
+                     "reference":  {
+                                       "url":  "file:///D:/enterprise/factor_nine_focus/reference/index.html",
+                                       "engine":  "",
+                                       "terms":  20903,
+                                       "bytes":  3066299,
+                                       "sha256":  "bac40d064c8d2733f07c87b2b9e402873b844e2f8a21a16c95cce31bee78587e"
+                                   }
+                 },
+    "loadSummary":  {
+                        "current":  {
+                                        "count":  20,
+                                        "min":  220.13600000000002,
+                                        "median":  311.38075000000003,
+                                        "mean":  360.20513,
+                                        "p95":  577.67630000000008,
+                                        "max":  605.6867
+                                    },
+                        "reference":  {
+                                          "count":  20,
+                                          "min":  210.42600000000002,
+                                          "median":  306.1231,
+                                          "mean":  333.77456499999994,
+                                          "p95":  490.03990000000005,
+                                          "max":  652.8413
+                                      }
+                    },
+    "searchSummary":  {
+                          "current":  {
+                                          "dispatch":  {
+                                                           "count":  4800,
+                                                           "min":  0.79999999981373549,
+                                                           "median":  3.6000000005587935,
+                                                           "mean":  3.7144374999881258,
+                                                           "p95":  7.5,
+                                                           "max":  20
+                                                       },
+                                          "reported":  {
+                                                           "count":  4800,
+                                                           "min":  0.8,
+                                                           "median":  3.6,
+                                                           "mean":  3.6309791666666751,
+                                                           "p95":  7.4,
+                                                           "max":  20
+                                                       }
+                                      },
+                          "reference":  {
+                                            "dispatch":  {
+                                                             "count":  4800,
+                                                             "min":  0.69999999925494194,
+                                                             "median":  4.2999999998137355,
+                                                             "mean":  4.9223124999974,
+                                                             "p95":  9.7000000001862645,
+                                                             "max":  27.599999999627471
+                                                         },
+                                            "reported":  {
+                                                             "count":  4800,
+                                                             "min":  0.7,
+                                                             "median":  4.2,
+                                                             "mean":  4.8362291666666479,
+                                                             "p95":  9.6,
+                                                             "max":  27.5
+                                                         }
+                                        }
+                      },
+    "querySummary":  {
+                         "current":  {
+                                         "i":  {
+                                                   "dispatch":  {
+                                                                    "count":  600,
+                                                                    "min":  3.1999999992549419,
+                                                                    "median":  5.7999999998137355,
+                                                                    "mean":  5.96733333333085,
+                                                                    "p95":  8.8000000007450581,
+                                                                    "max":  17.299999999813735
+                                                                },
+                                                   "reported":  {
+                                                                    "count":  600,
+                                                                    "min":  3.2,
+                                                                    "median":  5.7,
+                                                                    "mean":  5.8821666666666683,
+                                                                    "p95":  8.8,
+                                                                    "max":  17.1
+                                                                },
+                                                   "matches":  [
+                                                                   12247
+                                                               ]
+                                               },
+                                         "im":  {
+                                                    "dispatch":  {
+                                                                     "count":  600,
+                                                                     "min":  2.8999999994412065,
+                                                                     "median":  4.6999999997206032,
+                                                                     "mean":  5.0036666666592158,
+                                                                     "p95":  7.7000000001862636,
+                                                                     "max":  19.199999999254945
+                                                                 },
+                                                    "reported":  {
+                                                                     "count":  600,
+                                                                     "min":  2.8,
+                                                                     "median":  4.6,
+                                                                     "mean":  4.9193333333333351,
+                                                                     "p95":  7.6,
+                                                                     "max":  19.1
+                                                                 },
+                                                    "matches":  [
+                                                                    1444
+                                                                ]
+                                                },
+                                         "imp":  {
+                                                     "dispatch":  {
+                                                                      "count":  600,
+                                                                      "min":  3,
+                                                                      "median":  4.6999999997206032,
+                                                                      "mean":  4.9676666666520761,
+                                                                      "p95":  7.7000000001862636,
+                                                                      "max":  14.399999999441206
+                                                                  },
+                                                     "reported":  {
+                                                                      "count":  600,
+                                                                      "min":  2.9,
+                                                                      "median":  4.6,
+                                                                      "mean":  4.8761666666666637,
+                                                                      "p95":  7.4,
+                                                                      "max":  14.2
+                                                                  },
+                                                     "matches":  [
+                                                                     337
+                                                                 ]
+                                                 },
+                                         "computadoras":  {
+                                                              "dispatch":  {
+                                                                               "count":  600,
+                                                                               "min":  0.79999999981373549,
+                                                                               "median":  1.3000000007450581,
+                                                                               "mean":  1.5103333333212261,
+                                                                               "p95":  2.2999999998137355,
+                                                                               "max":  15.200000000186265
+                                                                           },
+                                                              "reported":  {
+                                                                               "count":  600,
+                                                                               "min":  0.8,
+                                                                               "median":  1.3,
+                                                                               "mean":  1.4266666666666639,
+                                                                               "p95":  2.2,
+                                                                               "max":  14.9
+                                                                           },
+                                                              "matches":  [
+                                                                              4
+                                                                          ]
+                                                          },
+                                         "vehiculos":  {
+                                                           "dispatch":  {
+                                                                            "count":  600,
+                                                                            "min":  2.5,
+                                                                            "median":  4.2000000001862645,
+                                                                            "mean":  4.5831666666377959,
+                                                                            "p95":  7,
+                                                                            "max":  20
+                                                                        },
+                                                           "reported":  {
+                                                                            "count":  600,
+                                                                            "min":  2.4,
+                                                                            "median":  4.2,
+                                                                            "mean":  4.4980000000000038,
+                                                                            "p95":  6.8,
+                                                                            "max":  20
+                                                                        },
+                                                           "matches":  [
+                                                                           3360
+                                                                       ]
+                                                       },
+                                         "limpieza":  {
+                                                          "dispatch":  {
+                                                                           "count":  600,
+                                                                           "min":  2.2000000001862645,
+                                                                           "median":  3.900000000372529,
+                                                                           "mean":  4.4916666666837406,
+                                                                           "p95":  9.9000000003725273,
+                                                                           "max":  16.400000000372529
+                                                                       },
+                                                          "reported":  {
+                                                                           "count":  600,
+                                                                           "min":  2.2,
+                                                                           "median":  3.9,
+                                                                           "mean":  4.4051666666666671,
+                                                                           "p95":  9.8,
+                                                                           "max":  16.4
+                                                                       },
+                                                          "matches":  [
+                                                                          172
+                                                                      ]
+                                                      },
+                                         "MLA86838":  {
+                                                          "dispatch":  {
+                                                                           "count":  600,
+                                                                           "min":  0.900000000372529,
+                                                                           "median":  1.599999999627471,
+                                                                           "mean":  1.7394999999584009,
+                                                                           "p95":  2.599999999627471,
+                                                                           "max":  13.799999999813735
+                                                                       },
+                                                          "reported":  {
+                                                                           "count":  600,
+                                                                           "min":  0.9,
+                                                                           "median":  1.5,
+                                                                           "mean":  1.6595000000000009,
+                                                                           "p95":  2.5,
+                                                                           "max":  13.8
+                                                                       },
+                                                          "matches":  [
+                                                                          1
+                                                                      ]
+                                                      },
+                                         "zzzzzz":  {
+                                                        "dispatch":  {
+                                                                         "count":  600,
+                                                                         "min":  0.79999999981373549,
+                                                                         "median":  1.2999999998137357,
+                                                                         "mean":  1.4521666666616997,
+                                                                         "p95":  2.1999999992549419,
+                                                                         "max":  16
+                                                                     },
+                                                        "reported":  {
+                                                                         "count":  600,
+                                                                         "min":  0.8,
+                                                                         "median":  1.2,
+                                                                         "mean":  1.3808333333333316,
+                                                                         "p95":  2,
+                                                                         "max":  16
+                                                                     },
+                                                        "matches":  [
+                                                                        0
+                                                                    ]
+                                                    }
+                                     },
+                         "reference":  {
+                                           "i":  {
+                                                     "dispatch":  {
+                                                                      "count":  600,
+                                                                      "min":  3.799999999813735,
+                                                                      "median":  7.7000000001862636,
+                                                                      "mean":  7.9181666666734962,
+                                                                      "p95":  11.600000000558794,
+                                                                      "max":  17.399999999441206
+                                                                  },
+                                                     "reported":  {
+                                                                      "count":  600,
+                                                                      "min":  3.8,
+                                                                      "median":  7.6,
+                                                                      "mean":  7.8253333333333392,
+                                                                      "p95":  11.6,
+                                                                      "max":  17.4
+                                                                  },
+                                                     "matches":  [
+                                                                     12210
+                                                                 ]
+                                                 },
+                                           "im":  {
+                                                      "dispatch":  {
+                                                                       "count":  600,
+                                                                       "min":  3.400000000372529,
+                                                                       "median":  6.5,
+                                                                       "mean":  6.7870000000003108,
+                                                                       "p95":  10.299999999813735,
+                                                                       "max":  19.200000000186265
+                                                                   },
+                                                      "reported":  {
+                                                                       "count":  600,
+                                                                       "min":  3.3,
+                                                                       "median":  6.4,
+                                                                       "mean":  6.6966666666666654,
+                                                                       "p95":  10.2,
+                                                                       "max":  18.9
+                                                                   },
+                                                      "matches":  [
+                                                                      1420
+                                                                  ]
+                                                  },
+                                           "imp":  {
+                                                       "dispatch":  {
+                                                                        "count":  600,
+                                                                        "min":  3.3999999994412065,
+                                                                        "median":  6.5,
+                                                                        "mean":  6.9496666666585956,
+                                                                        "p95":  11.300000000745058,
+                                                                        "max":  25.400000000372529
+                                                                    },
+                                                       "reported":  {
+                                                                        "count":  600,
+                                                                        "min":  3.3,
+                                                                        "median":  6.5,
+                                                                        "mean":  6.8484999999999987,
+                                                                        "p95":  11.2,
+                                                                        "max":  25.2
+                                                                    },
+                                                       "matches":  [
+                                                                       337
+                                                                   ]
+                                                   },
+                                           "computadoras":  {
+                                                                "dispatch":  {
+                                                                                 "count":  600,
+                                                                                 "min":  1.2999999998137357,
+                                                                                 "median":  2.7000000001862645,
+                                                                                 "mean":  2.9576666666225839,
+                                                                                 "p95":  4.7000000001862645,
+                                                                                 "max":  19.599999999627471
+                                                                             },
+                                                                "reported":  {
+                                                                                 "count":  600,
+                                                                                 "min":  1.3,
+                                                                                 "median":  2.6,
+                                                                                 "mean":  2.8721666666666641,
+                                                                                 "p95":  4.6,
+                                                                                 "max":  19.6
+                                                                             },
+                                                                "matches":  [
+                                                                                4
+                                                                            ]
+                                                            },
+                                           "vehiculos":  {
+                                                             "dispatch":  {
+                                                                              "count":  600,
+                                                                              "min":  0.69999999925494194,
+                                                                              "median":  2.7000000001862645,
+                                                                              "mean":  2.854666666680326,
+                                                                              "p95":  4.6000000005587935,
+                                                                              "max":  27.599999999627471
+                                                                          },
+                                                             "reported":  {
+                                                                              "count":  600,
+                                                                              "min":  0.7,
+                                                                              "median":  2.6,
+                                                                              "mean":  2.7801666666666685,
+                                                                              "p95":  4.4,
+                                                                              "max":  27.5
+                                                                          },
+                                                             "matches":  [
+                                                                             0
+                                                                         ]
+                                                         },
+                                           "limpieza":  {
+                                                            "dispatch":  {
+                                                                             "count":  600,
+                                                                             "min":  2.2000000001862645,
+                                                                             "median":  5.2000000001862645,
+                                                                             "mean":  5.2905000000058982,
+                                                                             "p95":  8,
+                                                                             "max":  14.200000000186265
+                                                                         },
+                                                            "reported":  {
+                                                                             "count":  600,
+                                                                             "min":  2.2,
+                                                                             "median":  5.1,
+                                                                             "mean":  5.2015000000000011,
+                                                                             "p95":  7.9,
+                                                                             "max":  14.1
+                                                                         },
+                                                            "matches":  [
+                                                                            172
+                                                                        ]
+                                                        },
+                                           "MLA86838":  {
+                                                            "dispatch":  {
+                                                                             "count":  600,
+                                                                             "min":  1.7000000001862643,
+                                                                             "median":  3.3000000002793968,
+                                                                             "mean":  3.5689999999975166,
+                                                                             "p95":  5.2999999998137355,
+                                                                             "max":  22.200000000186265
+                                                                         },
+                                                            "reported":  {
+                                                                             "count":  600,
+                                                                             "min":  1.6,
+                                                                             "median":  3.2,
+                                                                             "mean":  3.4850000000000017,
+                                                                             "p95":  5.2,
+                                                                             "max":  22.1
+                                                                         },
+                                                            "matches":  [
+                                                                            1
+                                                                        ]
+                                                        },
+                                           "zzzzzz":  {
+                                                          "dispatch":  {
+                                                                           "count":  600,
+                                                                           "min":  0.900000000372529,
+                                                                           "median":  2.900000000372529,
+                                                                           "mean":  3.0518333333404737,
+                                                                           "p95":  4.7999999998137355,
+                                                                           "max":  15.200000000186265
+                                                                       },
+                                                          "reported":  {
+                                                                           "count":  600,
+                                                                           "min":  0.9,
+                                                                           "median":  2.9,
+                                                                           "mean":  2.9804999999999984,
+                                                                           "p95":  4.7,
+                                                                           "max":  15.1
+                                                                       },
+                                                          "matches":  [
+                                                                          0
+                                                                      ]
+                                                      }
+                                       }
+                     },
+    "resultDifferences":  [
+                              {
+                                  "query":  "i",
+                                  "currentMatches":  [
+                                                         12247
+                                                     ],
+                                  "referenceMatches":  [
+                                                           12210
+                                                       ],
+                                  "same":  false
+                              },
+                              {
+                                  "query":  "im",
+                                  "currentMatches":  [
+                                                         1444
+                                                     ],
+                                  "referenceMatches":  [
+                                                           1420
+                                                       ],
+                                  "same":  false
+                              },
+                              {
+                                  "query":  "imp",
+                                  "currentMatches":  [
+                                                         337
+                                                     ],
+                                  "referenceMatches":  [
+                                                           337
+                                                       ],
+                                  "same":  true
+                              },
+                              {
+                                  "query":  "computadoras",
+                                  "currentMatches":  [
+                                                         4
+                                                     ],
+                                  "referenceMatches":  [
+                                                           4
+                                                       ],
+                                  "same":  true
+                              },
+                              {
+                                  "query":  "vehiculos",
+                                  "currentMatches":  [
+                                                         3360
+                                                     ],
+                                  "referenceMatches":  [
+                                                           0
+                                                       ],
+                                  "same":  false
+                              },
+                              {
+                                  "query":  "limpieza",
+                                  "currentMatches":  [
+                                                         172
+                                                     ],
+                                  "referenceMatches":  [
+                                                           172
+                                                       ],
+                                  "same":  true
+                              },
+                              {
+                                  "query":  "MLA86838",
+                                  "currentMatches":  [
+                                                         1
+                                                     ],
+                                  "referenceMatches":  [
+                                                           1
+                                                       ],
+                                  "same":  true
+                              },
+                              {
+                                  "query":  "zzzzzz",
+                                  "currentMatches":  [
+                                                         0
+                                                     ],
+                                  "referenceMatches":  [
+                                                           0
+                                                       ],
+                                  "same":  true
+                              }
+                          ]
+}
