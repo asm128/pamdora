@@ -1063,6 +1063,12 @@ tbody tr[data-status="not_planned"] { border-left-color: var(--gray); opacity: 0
     color: var(--text);
   }
 
+  .catalog-version-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
   .viewport-stack {
     display: grid;
     grid-template-rows: 250px minmax(0, 1fr) 126px;
