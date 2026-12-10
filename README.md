@@ -30,6 +30,8 @@ The Drive Search viewport reuses the MLA Catalog result interface with LLC `idx`
 
 `idx --sharded` writes one LLC global root, bounded route indexes, and one numbered leaf index per folder. Every folder leaf stores only its direct children as one metadata byte plus the bare file or folder name. The root owns the complete route list, and every route owns its complete source-folder-path list; each route position addresses its numbered leaf without reproducing source names in the index tree.
 
+The browser export keeps every standalone folder artifact and also folds each route's owned leaf payloads into that route's iframe page. Pamdora therefore registers every folder index while loading only the bounded route iframe set from `file:///`.
+
 Build the binary folder indexes, then export their matching iframe trees with the rebuilt Release `idx.exe`:
 
 ```powershell
