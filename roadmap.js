@@ -428,8 +428,13 @@ const driveRootURLs = new Map([
 ]);
 const driveShards = new Map();
 const drivePendingShards = new Map();
+const driveQueuedShards = new Set();
+const driveFailedShards = new Set();
+const driveLoadQueue = [];
+const driveLoadLimit = 16;
 const driveDisplayLimit = catalogDisplayLimit;
 let driveSelectedItem = null;
+let driveSearchFrame = 0;
 
 const driveShardPath = shardPath => String(shardPath ?? "").split(/[\\/]+/).filter(Boolean).join("/");
 const driveShardKey = (label, shardPath) => `${label}\0${driveShardPath(shardPath)}`;
@@ -440,20 +445,44 @@ const driveShardURL = (label, shardPath) => {
   return new URL(relativeURL, rootURL);
 };
 
+const pumpDriveShards = () => {
+  while (drivePendingShards.size < driveLoadLimit && driveLoadQueue.length) {
+    const {label, shardPath, key} = driveLoadQueue.shift();
+    driveQueuedShards.delete(key);
+    if (driveShards.has(key) || drivePendingShards.has(key) || driveFailedShards.has(key)) continue;
+    const url = driveShardURL(label, shardPath);
+    if (!url) continue;
+    const iframe = document.createElement("iframe");
+    iframe.hidden = true;
+    iframe.src = url.href;
+    iframe.addEventListener("error", () => {
+      drivePendingShards.delete(key);
+      driveFailedShards.add(key);
+      iframe.remove();
+      pumpDriveShards();
+      scheduleDriveSearch();
+    }, {once: true});
+    drivePendingShards.set(key, {iframe, url});
+    document.body.append(iframe);
+  }
+};
+
 const loadDriveShard = (label, shardPath) => {
-  const key = driveShardKey(label, shardPath);
-  if (driveShards.has(key) || drivePendingShards.has(key)) return;
-  const url = driveShardURL(label, shardPath);
-  if (!url) return;
-  const iframe = document.createElement("iframe");
-  iframe.hidden = true;
-  iframe.src = url.href;
-  iframe.addEventListener("error", () => {
-    drivePendingShards.delete(key);
-    iframe.remove();
-  }, {once: true});
-  drivePendingShards.set(key, {iframe, url});
-  document.body.append(iframe);
+  const normalizedPath = driveShardPath(shardPath);
+  const key = driveShardKey(label, normalizedPath);
+  if (driveShards.has(key) || drivePendingShards.has(key) || driveQueuedShards.has(key) || driveFailedShards.has(key)) return;
+  driveQueuedShards.add(key);
+  driveLoadQueue.push({label, shardPath: normalizedPath, key});
+  pumpDriveShards();
+};
+
+const driveIndexItemText = item => decodeDriveText(item);
+const driveRouteShardPath = item => driveShardPath(driveIndexItemText(item).replace(/\.lli$/i, ""));
+const driveFolderShardPath = item => driveShardPath(["folders", driveIndexItemText(item)].filter(Boolean).join("/"));
+const driveLeafFolderPath = shardPath => {
+  const path = driveShardPath(shardPath);
+  if (path === "folders") return "";
+  return path.startsWith("folders/") ? path.slice("folders/".length) : path;
 };
 
 const driveItemData = item => {
@@ -477,7 +506,7 @@ const drivePathCompose = (root, shardPath, name) => {
 
 const driveItemPath = item => {
   const shard = driveShards.get(item.shard);
-  return drivePathCompose(shard.root, shard.path, driveItemData(item).name);
+  return drivePathCompose(shard.root, driveLeafFolderPath(shard.path), driveItemData(item).name);
 };
 
 const sameDriveItem = (left, right) => left?.shard === right?.shard && left?.index === right?.index;
@@ -489,7 +518,7 @@ const renderDriveDetail = item => {
   if (!shard) return;
   const path = driveItemPath(item);
   elements["drive-detail-name"].textContent = driveItemData(item).name;
-  elements["drive-detail-id"].textContent = `${shard.label} · folder shard ${shard.path || "\\"}`;
+  elements["drive-detail-id"].textContent = `${shard.label} · folder shard ${driveLeafFolderPath(shard.path) || "\\"}`;
   elements["drive-detail-path"].textContent = path;
   elements["drive-detail-drive"].textContent = shard.label;
   elements["drive-detail-items"].textContent = catalogNumber.format(shard.items.length);
@@ -529,7 +558,7 @@ const searchDrive = textToFind => {
   const shown = [];
   let matchCount = 0;
   driveShards.forEach((shard, shardKey) => {
-    if (!wordsToFind.length && shard.path) return;
+    if (shard.level !== 0) return;
     const matches = new Set();
     if (!wordsToFind.length) shard.items.forEach((_item, itemIndex) => matches.add(itemIndex));
     else shard.names.forEach((name, wordIndex) => {
@@ -539,38 +568,43 @@ const searchDrive = textToFind => {
     matches.forEach(itemIndex => {
       const item = {shard: shardKey, index: itemIndex};
       if (shown.length < driveDisplayLimit) shown.push(item);
-      const itemData = driveItemData(item);
-      if (wordsToFind.length && itemData.folder) {
-        const childPath = driveShardPath([shard.path, itemData.name].filter(Boolean).join("/"));
-        loadDriveShard(shard.label, childPath);
-      }
     });
   });
 
   if (!shown.some(item => sameDriveItem(item, driveSelectedItem))) driveSelectedItem = shown[0] ?? null;
   elements["drive-results"].replaceChildren(...shown.map(renderDriveRow));
   elements["drive-result-count"].textContent = `${catalogNumber.format(matchCount)} match${matchCount === 1 ? "" : "es"}`;
-  const waiting = drivePendingShards.size;
+  const waiting = drivePendingShards.size + driveLoadQueue.length;
   elements["drive-result-note"].textContent = waiting
-    ? `${catalogNumber.format(waiting)} matching folder${waiting === 1 ? "" : "s"} loading`
-    : matchCount > shown.length ? `showing first ${catalogNumber.format(shown.length)}` : "all loaded matches shown";
+    ? `${catalogNumber.format(waiting)} index file${waiting === 1 ? "" : "s"} loading`
+    : driveFailedShards.size
+      ? `${catalogNumber.format(driveFailedShards.size)} index file${driveFailedShards.size === 1 ? "" : "s"} failed`
+      : matchCount > shown.length ? `showing first ${catalogNumber.format(shown.length)}` : "all indices loaded";
   elements["drive-search-time"].textContent = driveShards.size
-    ? `${(performance.now() - started).toFixed(2)} ms · ${catalogNumber.format(driveShards.size)} LLC folder shard${driveShards.size === 1 ? "" : "s"}`
-    : "loading LLC root shards";
-  elements["drive-window-count"].textContent = catalogNumber.format([...driveShards.values()].reduce((count, shard) => count + shard.items.length, 0));
+    ? `${(performance.now() - started).toFixed(2)} ms · ${catalogNumber.format(driveShards.size)} LLC index file${driveShards.size === 1 ? "" : "s"} loaded`
+    : "loading LLC index roots";
+  elements["drive-window-count"].textContent = catalogNumber.format([...driveShards.values()].reduce((count, shard) => count + (shard.level === 0 ? shard.items.length : 0), 0));
   renderDriveDetail(driveSelectedItem);
+};
+
+const scheduleDriveSearch = () => {
+  if (driveSearchFrame) return;
+  driveSearchFrame = requestAnimationFrame(() => {
+    driveSearchFrame = 0;
+    searchDrive(elements["drive-search"].value);
+  });
 };
 
 window.addEventListener("message", event => {
   const payload = event.data;
-  if (!payload || payload.type !== "llc-drive-index-shard" || payload.schema_version !== 3 || payload.index_engine !== "llc_index") return;
+  if (!payload || payload.type !== "llc-drive-index-shard" || payload.schema_version !== 4 || payload.index_engine !== "llc_index") return;
   const label = decodeDriveText(payload.label);
   const shardPath = driveShardPath(decodeDriveText(payload.shard));
   const key = driveShardKey(label, shardPath);
   const pending = drivePendingShards.get(key);
   if (!pending || event.source !== pending.iframe.contentWindow) return;
   const rootShard = driveShards.get(driveShardKey(label, ""));
-  driveShards.set(key, {
+  const shard = {
     schemaVersion: payload.schema_version,
     engine: payload.index_engine,
     label,
@@ -581,10 +615,14 @@ window.addEventListener("message", event => {
     names: payload.names.map(decodeDriveText),
     indices: payload.indices,
     decodedItems: new Map()
-  });
+  };
+  driveShards.set(key, shard);
   drivePendingShards.delete(key);
   pending.iframe.remove();
-  searchDrive(elements["drive-search"].value);
+  if (shard.level === 2) shard.items.forEach(item => loadDriveShard(label, driveRouteShardPath(item)));
+  else if (shard.level === 1) shard.items.forEach(item => loadDriveShard(label, driveFolderShardPath(item)));
+  pumpDriveShards();
+  scheduleDriveSearch();
 });
 
 elements["drive-search-form"].addEventListener("submit", event => event.preventDefault());

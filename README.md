@@ -28,15 +28,15 @@ See [the reference notes](reference/README.md) for the explanation and [the comp
 
 The Drive Search viewport reuses the MLA Catalog result interface with LLC `idx` word dictionaries for `D:\` and `E:\`. The generated machine-local artifact trees are intentionally ignored because they contain this workstation's indexed paths.
 
-`idx` writes one `index.lli` per folder. Each shard stores only its direct children as one metadata byte plus the bare file or folder name. Parent folders retain descendant terms through the existing `llc_index` dictionary facilities, so a search loads only matching child shards rather than one drive-sized artifact.
+`idx --sharded` writes one LLC global root, bounded route indexes, and one leaf index per folder. Every folder leaf stores only its direct children as one metadata byte plus the bare file or folder name. The root owns the complete route list, and every route owns its complete folder-index list.
 
 Build the binary folder indexes, then export their matching iframe trees with the rebuilt Release `idx.exe`:
 
 ```powershell
-idx.exe D:\ <D-index-folder>
-idx.exe E:\ <E-index-folder>
-idx.exe -w -- <D-index-folder> .\drive-index\d D:\
-idx.exe -w -- <E-index-folder> .\drive-index\e E:\
+idx.exe --sharded -- D:\ <D-index-folder>
+idx.exe --sharded -- E:\ <E-index-folder>
+idx.exe --sharded -w -- <D-index-folder> .\drive-index\d D:\
+idx.exe --sharded -w -- <E-index-folder> .\drive-index\e E:\
 ```
 
-Open `index.html` through `file:///` after generation. Hidden same-folder iframes deliver LLC-generated shards with `postMessage`; there is no `fetch`, web server, or JavaScript reimplementation of indexing or persistence.
+Open `index.html` through `file:///` after generation. A bounded hidden-iframe queue loads every generated index page: roots enumerate every route, and routes enumerate every folder leaf. Search reads the complete loaded LLC dictionaries without walking the folder hierarchy. There is no `fetch`, web server, or JavaScript reimplementation of indexing or persistence.
