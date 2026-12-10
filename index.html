@@ -526,6 +526,60 @@
       </div>
     </section>
 
+    <section class="sgui-window catalog-window" data-window-id="drive" data-window-title="Drive Search" aria-label="Local drive path search">
+      <header class="window-titlebar">
+        <span class="window-title">Drive Search · LLC local index</span>
+        <span class="window-tools">
+          <span class="window-readout"><span id="drive-window-count">0</span> loaded paths</span>
+          <button class="window-control" data-window-command="minimize" type="button" title="Minimize Drive Search" aria-label="Minimize Drive Search">—</button>
+          <button class="window-control" data-window-command="maximize" type="button" title="Maximize Drive Search" aria-label="Maximize Drive Search">□</button>
+          <button class="window-control window-close" data-window-command="close" type="button" title="Close Drive Search" aria-label="Close Drive Search">×</button>
+        </span>
+      </header>
+      <div class="catalog-client window-client">
+        <form id="drive-search-form" class="catalog-searchbar" role="search">
+          <label for="drive-search">Search indexed D:\ and E:\ paths locally</label>
+          <input id="drive-search" type="search" placeholder="type a file, folder, project, or extension" autocomplete="off" autofocus>
+          <span id="drive-search-time" class="catalog-search-time">ready</span>
+        </form>
+        <div class="catalog-grid">
+          <section class="catalog-results-shell" aria-label="Local drive search results">
+            <div class="catalog-result-heading">
+              <strong id="drive-result-count">0 matches</strong>
+              <span id="drive-result-note"></span>
+            </div>
+            <div class="catalog-result-scroll">
+              <table class="catalog-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Path</th>
+                    <th scope="col">Drive</th>
+                  </tr>
+                </thead>
+                <tbody id="drive-results"></tbody>
+              </table>
+            </div>
+          </section>
+          <aside class="catalog-detail" aria-label="Selected indexed path">
+            <div id="drive-detail-empty" class="catalog-detail-empty">Select a path.</div>
+            <article id="drive-detail-content" hidden>
+              <p class="catalog-detail-label">Indexed path</p>
+              <h2 id="drive-detail-name"></h2>
+              <code id="drive-detail-id"></code>
+              <dl class="catalog-facts">
+                <div><dt>Full path</dt><dd id="drive-detail-path"></dd></div>
+                <div><dt>Drive</dt><dd id="drive-detail-drive"></dd></div>
+                <div><dt>Paths in this index</dt><dd id="drive-detail-items"></dd></div>
+                <div><dt>Words in this index</dt><dd id="drive-detail-words"></dd></div>
+              </dl>
+              <p class="catalog-boundary">LLC folder index, loaded locally through on-demand iframes without fetch or a server.</p>
+            </article>
+          </aside>
+        </div>
+      </div>
+    </section>
+
     <p id="load-error" class="load-error" role="alert" hidden></p>
   </main>
 
@@ -536,6 +590,7 @@
     <button class="taskbar-window" data-taskbar-window="inspector" type="button">Inspector</button>
     <button class="taskbar-window" data-taskbar-window="status" type="button">Status</button>
     <button class="taskbar-window" data-taskbar-window="catalog" type="button">MLA Catalog</button>
+    <button class="taskbar-window" data-taskbar-window="drive" type="button">Drive Search</button>
     <span class="taskbar-hint">drag title · double-click maximize · resize corner</span>
   </footer>
 
