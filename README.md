@@ -28,7 +28,7 @@ See [the reference notes](reference/README.md) for the explanation and [the comp
 
 The Drive Search viewport reuses the MLA Catalog result interface with LLC `idx` word dictionaries for `D:\` and `E:\`. The generated machine-local artifact trees are intentionally ignored because they contain this workstation's indexed paths.
 
-`idx --sharded` writes one LLC global root, bounded route indexes, and one leaf index per folder. Every folder leaf stores only its direct children as one metadata byte plus the bare file or folder name. The root owns the complete route list, and every route owns its complete folder-index list.
+`idx --sharded` writes one LLC global root, bounded route indexes, and one numbered leaf index per folder. Every folder leaf stores only its direct children as one metadata byte plus the bare file or folder name. The root owns the complete route list, and every route owns its complete source-folder-path list; each route position addresses its numbered leaf without reproducing source names in the index tree.
 
 Build the binary folder indexes, then export their matching iframe trees with the rebuilt Release `idx.exe`:
 
