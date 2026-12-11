@@ -528,7 +528,7 @@
 
     <section class="sgui-window catalog-window" data-window-id="drive" data-window-title="Drive Search" aria-label="Local drive path search">
       <header class="window-titlebar">
-        <span class="window-title">Drive Search · LLC local index</span>
+        <span class="window-title">Drive Search · LLC paths + C++ content</span>
         <span class="window-tools">
           <span class="window-readout"><span id="drive-window-count">0</span> loaded paths</span>
           <button class="window-control" data-window-command="minimize" type="button" title="Minimize Drive Search" aria-label="Minimize Drive Search">—</button>
@@ -538,8 +538,8 @@
       </header>
       <div class="catalog-client window-client">
         <form id="drive-search-form" class="catalog-searchbar" role="search">
-          <label for="drive-search">Search indexed D:\ and E:\ paths locally</label>
-          <input id="drive-search" type="search" placeholder="type a file, folder, project, or extension" autocomplete="off" autofocus>
+          <label for="drive-search">Search D:\ and E:\ paths plus .cpp/.h contents locally</label>
+          <input id="drive-search" type="search" placeholder="type a path or C++ term" autocomplete="off" autofocus>
           <span id="drive-search-time" class="catalog-search-time">ready</span>
         </form>
         <div class="catalog-grid">
@@ -564,7 +564,7 @@
           <aside class="catalog-detail" aria-label="Selected indexed path">
             <div id="drive-detail-empty" class="catalog-detail-empty">Select a path.</div>
             <article id="drive-detail-content" hidden>
-              <p class="catalog-detail-label">Indexed path</p>
+              <p id="drive-detail-label" class="catalog-detail-label">Indexed path</p>
               <h2 id="drive-detail-name"></h2>
               <code id="drive-detail-id"></code>
               <dl class="catalog-facts">
@@ -573,7 +573,7 @@
                 <div><dt>Paths in this index</dt><dd id="drive-detail-items"></dd></div>
                 <div><dt>Words in this index</dt><dd id="drive-detail-words"></dd></div>
               </dl>
-              <p class="catalog-boundary">Complete LLC root, route, and folder index set, loaded locally through iframes without fetch or a server.</p>
+              <p class="catalog-boundary">LLC path dictionaries and per-folder .cpp/.h content dictionaries load through local iframes. Pamdora unifies their terms in memory and routes each search back to the owning local dictionary.</p>
             </article>
           </aside>
         </div>

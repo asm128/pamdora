@@ -42,3 +42,18 @@ idx.exe --sharded -w -- <E-index-folder> .\drive-index\e E:\
 ```
 
 Open `index.html` through `file:///` after generation. A bounded hidden-iframe queue loads every generated index page: roots enumerate every route, and routes enumerate every folder leaf. Search reads the complete loaded LLC dictionaries without walking the folder hierarchy. There is no `fetch`, web server, or JavaScript reimplementation of indexing or persistence.
+
+## Local C++ content search
+
+The same Drive Search viewport also consumes the recursive per-folder `content.lli` dictionaries. This first content corpus accepts only `.cpp` and `.h` files; `.txt`, `.log`, `.js`, `.json`, and other contents are not indexed.
+
+`idx` inflates each existing LLC dictionary and exports it as a matching iframe page. Pamdora registers the already-normalized words from every loaded path leaf and content folder into one in-memory routing dictionary, then resolves a query through that routing dictionary and the owning local dictionary. It does not tokenize files or rebuild LLC postings in JavaScript.
+
+```powershell
+idx.exe --recursive --content -- D:\
+idx.exe --recursive --content -- E:\
+idx.exe --recursive --content -w -- D:\ .\drive-index\content\d D:\
+idx.exe --recursive --content -w -- E:\ .\drive-index\content\e E:\
+```
+
+The generated `content.lli` files and iframe trees remain machine-local and ignored. The page loads them through hidden iframes, without `fetch`, a server, or runtime file requests beyond those local iframe documents.
