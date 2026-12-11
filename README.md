@@ -28,9 +28,9 @@ See [the reference notes](reference/README.md) for the explanation and [the comp
 
 The Drive Search viewport reuses the MLA Catalog result interface with LLC `idx` word dictionaries for `D:\` and `E:\`. The generated machine-local artifact trees are intentionally ignored because they contain this workstation's indexed paths.
 
-`idx --sharded` writes one LLC global root, bounded route indexes, and one numbered leaf index per folder. Every folder leaf stores only its direct children as one metadata byte plus the bare file or folder name. The root owns the complete route list, and every route owns its complete source-folder-path list; each route position addresses its numbered leaf without reproducing source names in the index tree.
+`idx --sharded` writes one LLC global root, bounded route indexes, and one numbered leaf index per folder. Every binary `.lli` folder leaf stores only its direct children as one metadata byte plus the bare file or folder name. The root owns the complete route list, and every route owns its complete source-folder-path list; each route position addresses its numbered leaf without reproducing source names in the index tree.
 
-The browser export keeps every standalone folder artifact and also folds each route's owned leaf payloads into that route's iframe page. Pamdora therefore registers every folder index while loading only the bounded route iframe set from `file:///`.
+The browser export keeps every standalone folder artifact and also folds each route's owned leaf payloads into that route's iframe page. Leaf payloads project the binary entries into separate plain-string `files` and `folders` arrays, so the web representation carries neither Base64 nor a repeated type byte. Pamdora therefore registers every folder index while loading only the bounded route iframe set from `file:///`.
 
 Build the binary folder indexes, then export their matching iframe trees with the rebuilt Release `idx.exe`:
 

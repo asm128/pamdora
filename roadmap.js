@@ -421,8 +421,6 @@ elements["catalog-search"].addEventListener("input", event => searchCatalog(even
 elements["catalog-window-count"].textContent = catalogNumber.format(catalogRows.length);
 searchCatalog("");
 
-const driveTextDecoder = new TextDecoder();
-const decodeDriveText = encoded => driveTextDecoder.decode(Uint8Array.from(atob(encoded), character => character.charCodeAt(0)));
 const driveRootURLs = new Map([
   ["D:\\", new URL("drive-index/d/index.html", location.href)],
   ["E:\\", new URL("drive-index/e/index.html", location.href)]
@@ -482,21 +480,19 @@ const loadDriveShard = (label, shardPath, content = false) => {
   pumpDriveShards();
 };
 
-const driveIndexItemText = item => decodeDriveText(item);
+const driveIndexItemText = item => String(item ?? "");
 const driveRouteShardPath = item => driveShardPath(driveIndexItemText(item).replace(/\.lli$/i, ""));
 const driveLeafFolderPath = (label, shardPath) => driveLeafFolders.get(driveShardKey(label, shardPath)) ?? "";
 
 const driveItemData = item => {
   const shard = driveShards.get(item.shard);
-  if (!shard.decodedItems.has(item.index)) {
-    const bytes = Uint8Array.from(atob(shard.items[item.index]), character => character.charCodeAt(0));
-    shard.decodedItems.set(item.index, {
-      folder: Boolean(bytes[0] & 0x80),
-      name: driveTextDecoder.decode(bytes.subarray(1))
-    });
-  }
-  return shard.decodedItems.get(item.index);
+  const folder = item.index >= shard.files.length;
+  return {
+    folder,
+    name: folder ? shard.folders[item.index - shard.files.length] : shard.files[item.index]
+  };
 };
+const driveShardItemCount = shard => shard.files.length + shard.folders.length;
 
 const drivePathCompose = (root, shardPath, name) => {
   const separator = root.includes("\\") ? "\\" : "/";
@@ -525,7 +521,7 @@ const renderDriveDetail = item => {
     : `${shard.label} · folder shard ${driveLeafFolderPath(shard.label, shard.path) || "\\"}`;
   elements["drive-detail-path"].textContent = path;
   elements["drive-detail-drive"].textContent = shard.label;
-  elements["drive-detail-items"].textContent = catalogNumber.format(shard.items.length);
+  elements["drive-detail-items"].textContent = catalogNumber.format(driveShardItemCount(shard));
   elements["drive-detail-words"].textContent = catalogNumber.format(shard.names.length);
 };
 
@@ -577,7 +573,10 @@ const searchDrive = textToFind => {
   searchableShards.forEach(shardKey => {
     const shard = driveShards.get(shardKey);
     const matches = new Set();
-    if (!wordsToFind.length) shard.items.forEach((_item, itemIndex) => matches.add(itemIndex));
+    if (!wordsToFind.length) {
+      shard.files.forEach((_file, itemIndex) => matches.add(itemIndex));
+      shard.folders.forEach((_folder, itemIndex) => matches.add(shard.files.length + itemIndex));
+    }
     else shard.names.forEach((name, wordIndex) => {
       if (wordsToFind.some(word => name.includes(word))) shard.indices[wordIndex].forEach(itemIndex => matches.add(itemIndex));
     });
@@ -600,7 +599,7 @@ const searchDrive = textToFind => {
   elements["drive-search-time"].textContent = driveShards.size
     ? `${(performance.now() - started).toFixed(2)} ms · ${catalogNumber.format(driveShards.size)} LLC indices · ${catalogNumber.format(driveTerms.size)} unified terms`
     : "loading LLC index roots";
-  elements["drive-window-count"].textContent = catalogNumber.format([...driveShards.values()].reduce((count, shard) => count + (!shard.content && shard.level === 0 ? shard.items.length : 0), 0));
+  elements["drive-window-count"].textContent = catalogNumber.format([...driveShards.values()].reduce((count, shard) => count + (!shard.content && shard.level === 0 ? driveShardItemCount(shard) : 0), 0));
   renderDriveDetail(driveSelectedItem);
 };
 
@@ -613,15 +612,15 @@ window.addEventListener("message", event => {
   const payload = event.data;
   if (!payload || payload.type !== "llc-drive-index-shard" || payload.schema_version !== 5 || payload.index_engine !== "llc_index") return;
   const content = payload.content === true;
-  const label = decodeDriveText(payload.label);
-  const shardPath = driveShardPath(decodeDriveText(payload.shard));
+  const label = payload.label;
+  const shardPath = driveShardPath(payload.shard);
   const key = driveShardKey(label, shardPath, content);
   const pending = drivePendingShards.get(key);
   if (!pending || event.source !== pending.iframe.contentWindow) return;
   const shardPayloads = payload.level === 1 && Array.isArray(payload.leaves) ? [payload, ...payload.leaves] : [payload];
   shardPayloads.forEach((shardPayload, payloadIndex) => {
-    const bundledLabel = decodeDriveText(shardPayload.label);
-    const bundledPath = driveShardPath(decodeDriveText(shardPayload.shard));
+    const bundledLabel = shardPayload.label;
+    const bundledPath = driveShardPath(shardPayload.shard);
     const bundledContent = shardPayload.content === true;
     const bundledKey = driveShardKey(bundledLabel, bundledPath, bundledContent);
     const rootShard = driveShards.get(driveShardKey(bundledLabel, "", bundledContent));
@@ -630,13 +629,14 @@ window.addEventListener("message", event => {
       engine: shardPayload.index_engine,
       label: bundledLabel,
       path: bundledPath,
-      root: decodeDriveText(shardPayload.root) || rootShard?.root || bundledLabel,
+      root: shardPayload.root || rootShard?.root || bundledLabel,
       level: shardPayload.level,
       content: bundledContent,
-      items: shardPayload.items,
-      names: shardPayload.names.map(decodeDriveText),
-      indices: shardPayload.indices,
-      decodedItems: new Map()
+      items: shardPayload.items ?? [],
+      files: shardPayload.files ?? [],
+      folders: shardPayload.folders ?? [],
+      names: shardPayload.names,
+      indices: shardPayload.indices
     });
     if (bundledContent || shardPayload.level === 0) {
       driveShards.get(bundledKey).names.forEach(name => {
@@ -652,10 +652,7 @@ window.addEventListener("message", event => {
   pending.iframe.remove();
   if (content) {
     const shard = driveShards.get(key);
-    shard.items.forEach((_item, itemIndex) => {
-      const child = driveItemData({shard: key, index: itemIndex});
-      if (child.folder) loadDriveShard(label, [shardPath, child.name].filter(Boolean).join("/"), true);
-    });
+    shard.folders.forEach(folder => loadDriveShard(label, [shardPath, folder].filter(Boolean).join("/"), true));
   }
   else if (payload.level === 2) payload.items.forEach(item => loadDriveShard(label, driveRouteShardPath(item)));
   pumpDriveShards();
